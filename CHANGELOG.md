@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1]
+
+### Fixed
+
+- A two-finger horizontal trackpad swipe could still trigger the browser's back/forward gesture. The host now sets `overscroll-behavior: none`, a live board holds `overscroll-behavior-x: none` on the page root (ref-counted across boards, restored on `dispose()`), and the embed "Done" button now consumes wheel events instead of only stopping them.
+
 ## [0.2.0]
 
 ### Breaking

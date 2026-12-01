@@ -1,6 +1,6 @@
 {
   "name": "@niccolofanton/corkboard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An infinite canvas of media cards on WebGL: culling, LOD textures, video overlays, auto layout and snapping.",
   "license": "MIT",
   "author": "Niccolò Fanton",

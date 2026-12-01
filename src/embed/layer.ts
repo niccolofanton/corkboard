@@ -683,6 +683,8 @@ export class EmbedLayer {
     for (const t of ['pointerdown', 'pointerup', 'dblclick', 'wheel', 'keydown'] as const) {
       this.done.addEventListener(t, (e) => {
         if (t === 'keydown' && (e as KeyboardEvent).key === 'Escape') return;
+        // The board never sees this wheel: consume it here so a swipe over the button is not a history swipe.
+        if (t === 'wheel') e.preventDefault();
         e.stopPropagation();
       });
     }
