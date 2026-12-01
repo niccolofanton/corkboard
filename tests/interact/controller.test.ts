@@ -54,3 +54,16 @@ describe('Interaction keyboard', () => {
     expect((stage.fit as ReturnType<typeof vi.fn>)).not.toHaveBeenCalled();
   });
 });
+
+describe('Interaction history swipe', () => {
+  it('consumes a horizontal wheel anywhere in the host, including over a child', () => {
+    const { stage } = make();
+    (stage as unknown as { cam: object }).cam = { scale: 1, wheel: () => {} };
+    (stage as unknown as { clientToLocal: unknown }).clientToLocal = () => ({ x: 0, y: 0 });
+    for (const target of [host, input]) {
+      const ev = new WheelEvent('wheel', { deltaX: 80, deltaY: 0, bubbles: true, cancelable: true });
+      target.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(true);
+    }
+  });
+});

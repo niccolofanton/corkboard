@@ -330,6 +330,12 @@ export class Interaction {
     host.tabIndex = 0;
     host.style.outline = 'none';
     host.style.touchAction = 'none';
+    // A two-finger horizontal swipe must never reach the browser's history gesture. The wheel listener
+    // below consumes every event it sees; this is the belt: Chromium and Safari read the page root's
+    // `overscroll-behavior-x` for swipe-to-navigate (the host is rarely a scroller), and a wheel that lands
+    // where the listener cannot (a cross-origin iframe, a control stacked over the board) is covered by it.
+    host.style.setProperty('overscroll-behavior', 'none');
+    this.cleanups.push(blockHistorySwipe(host.ownerDocument));
     const on = <K extends keyof HTMLElementEventMap>(
       type: K,
       fn: (e: HTMLElementEventMap[K]) => void,
@@ -890,4 +896,29 @@ export class Interaction {
     for (const f of this.cleanups) f();
     this.events.clear();
   }
+}
+
+// Page roots whose `overscroll-behavior-x` is held at `none` by a live board, with the value to restore.
+const rootHolds = new WeakMap<HTMLElement, { count: number; prev: string }>();
+
+/** Holds `overscroll-behavior-x: none` on the document root (ref-counted across boards); returns the release. */
+function blockHistorySwipe(doc: Document): () => void {
+  const root = doc.documentElement;
+  let hold = rootHolds.get(root);
+  if (!hold) {
+    hold = { count: 0, prev: root.style.getPropertyValue('overscroll-behavior-x') };
+    rootHolds.set(root, hold);
+    root.style.setProperty('overscroll-behavior-x', 'none');
+  }
+  hold.count++;
+  const h = hold;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    if (--h.count > 0) return;
+    if (h.prev) root.style.setProperty('overscroll-behavior-x', h.prev);
+    else root.style.removeProperty('overscroll-behavior-x');
+    rootHolds.delete(root);
+  };
 }
